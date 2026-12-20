@@ -17,3 +17,9 @@ docs/notes/
 *.local
 .DS_Store
 Thumbs.db
+
+# local dev artifacts
+.shots/
+.tmp/
+shots_preview.log
+tools/asr/run.log

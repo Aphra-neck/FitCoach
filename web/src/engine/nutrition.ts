@@ -42,6 +42,7 @@ export interface Meal {
   fat: number;
 }
 
+const byId = (a: Food, b: Food) => (a.id < b.id ? -1 : 1);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const round5 = (v: number) => Math.round(v / 5) * 5;
 
@@ -57,14 +58,6 @@ function mkItem(food: Food, grams: number): MealItem {
   };
 }
 
-function pickFood(cat: string[], mealTag: string, seed: number, offset: number): Food | undefined {
-  const pool = FOODS.filter((f) => f.meal.includes(mealTag) && cat.includes(f.cat)).sort((a, b) =>
-    a.id < b.id ? -1 : 1,
-  );
-  if (pool.length === 0) return undefined;
-  return pool[Math.abs(seed + offset) % pool.length];
-}
-
 function sum(items: MealItem[]) {
   return items.reduce(
     (acc, it) => ({
@@ -75,6 +68,19 @@ function sum(items: MealItem[]) {
     }),
     { kcal: 0, protein: 0, carb: 0, fat: 0 },
   );
+}
+
+function pickRotated(pool: Food[], start: number, exclude: Set<string>): Food | undefined {
+  for (let k = 0; k < pool.length; k++) {
+    const f = pool[(start + k) % pool.length];
+    if (!exclude.has(f.id)) return f;
+  }
+  return undefined;
+}
+
+function maxGrams(f: Food): number {
+  if (f.cat === 'carb') return f.max ?? 300;
+  return 300;
 }
 
 export function buildMeals(p: Profile, t: Targets, seed: number): Meal[] {
@@ -90,39 +96,92 @@ export function buildMeals(p: Profile, t: Targets, seed: number): Meal[] {
           { name: '晚餐', tag: 'dinner', share: 0.3 },
         ];
 
+  const usedDay = new Set<string>();
+
   return plan.map((m, idx) => {
     const kT = t.kcal * m.share;
     const pT = t.protein * m.share;
     const items: MealItem[] = [];
+    const usedMeal = new Set<string>();
 
     if (m.tag === 'breakfast') {
-      const fruit = pickFood(['fruit'], 'breakfast', seed, idx);
-      if (fruit) items.push(mkItem(fruit, 100));
+      const fruits = FOODS.filter((f) => f.cat === 'fruit' && f.meal.includes('breakfast')).sort(byId);
+      const fruit = pickRotated(fruits, seed + idx, usedDay) ?? fruits[0];
+      if (fruit) {
+        items.push(mkItem(fruit, 100));
+        usedMeal.add(fruit.id);
+      }
+
+      // 2 eggs (~100g) baseline, then scale a bit with protein target
+      const egg = FOODS.find((f) => f.id === 'egg');
+      if (egg) {
+        const raw = clamp(((pT * 0.45) / egg.protein) * 100, 50, 150);
+        const g = Math.round(raw / 50) * 50;
+        items.push(mkItem(egg, g));
+        usedMeal.add(egg.id);
+      }
+
+      const dairyPool = FOODS.filter(
+        (f) => (f.cat === 'dairy' || f.id === 'soy_milk') && f.meal.includes('breakfast'),
+      ).sort(byId);
+      const dairy = pickRotated(dairyPool, seed + idx + 2, usedMeal) ?? dairyPool[0];
+      if (dairy) {
+        const fixedP = sum(items).protein;
+        const g = round5(clamp(((pT - fixedP) / dairy.protein) * 100, 50, 450));
+        items.push(mkItem(dairy, g));
+        usedMeal.add(dairy.id);
+      }
     } else {
-      const veg = pickFood(['veg'], m.tag, seed, idx + 3);
-      if (veg) items.push(mkItem(veg, 200));
+      const vegPool = FOODS.filter((f) => f.cat === 'veg' && f.meal.includes(m.tag)).sort(byId);
+      const veg = pickRotated(vegPool, seed + idx + 3, usedMeal) ?? vegPool[0];
+      if (veg) {
+        items.push(mkItem(veg, 200));
+        usedMeal.add(veg.id);
+      }
+
+      const protPool = FOODS.filter(
+        (f) => f.cat === 'protein' && f.meal.includes(m.tag) && !usedDay.has(f.id),
+      ).sort(byId);
+      const fallback = FOODS.filter((f) => f.cat === 'protein' && f.meal.includes(m.tag)).sort(byId);
+      const prot = pickRotated(protPool.length ? protPool : fallback, seed + idx + 1, usedMeal);
+      if (prot) {
+        const fixedP = sum(items).protein;
+        const g = round5(clamp(((pT - fixedP) / prot.protein) * 100, 40, 300));
+        items.push(mkItem(prot, g));
+        usedMeal.add(prot.id);
+      }
     }
 
-    const fixed = sum(items);
-
-    const proteinCats = m.tag === 'breakfast' ? ['protein', 'dairy'] : ['protein'];
-    const proteinFood = pickFood(proteinCats, m.tag, seed, idx + 1);
-    let proteinKcal = 0;
-    if (proteinFood && proteinFood.protein > 0) {
-      let grams = ((pT - fixed.protein) / proteinFood.protein) * 100;
-      grams = round5(clamp(grams, 40, 350));
-      const it = mkItem(proteinFood, grams);
-      items.push(it);
-      proteinKcal = it.kcal;
+    // staples: up to 2 passes; pick a food whose needed portion fits its max grams
+    for (let pass = 0; pass < 2; pass++) {
+      const need = kT - sum(items).kcal;
+      if (need <= kT * 0.04) break;
+      const pool = FOODS.filter(
+        (f) => f.cat === 'carb' && f.meal.includes(m.tag) && !usedMeal.has(f.id),
+      ).sort(byId);
+      if (pool.length === 0) break;
+      const start = (seed * 2 + idx * 3 + pass * 5) % pool.length;
+      let chosen: Food | undefined;
+      let grams = 0;
+      for (let k = 0; k < pool.length; k++) {
+        const f = pool[(start + k) % pool.length];
+        const want = (need / f.kcal) * 100;
+        if (want <= maxGrams(f)) {
+          chosen = f;
+          grams = round5(clamp(want, 15, maxGrams(f)));
+          break;
+        }
+      }
+      if (!chosen) {
+        const best = pool.reduce((a, b) => (b.kcal * maxGrams(b) > a.kcal * maxGrams(a) ? b : a));
+        chosen = best;
+        grams = round5(maxGrams(best));
+      }
+      items.push(mkItem(chosen, grams));
+      usedMeal.add(chosen.id);
     }
 
-    const carbFood = pickFood(['carb'], m.tag, seed, idx + 7);
-    if (carbFood && carbFood.kcal > 0) {
-      let grams = ((kT - fixed.kcal - proteinKcal) / carbFood.kcal) * 100;
-      grams = round5(clamp(grams, 15, 450));
-      items.push(mkItem(carbFood, grams));
-    }
-
+    usedMeal.forEach((id) => usedDay.add(id));
     const tot = sum(items);
     return { name: m.name, tag: m.tag, items, ...tot };
   });

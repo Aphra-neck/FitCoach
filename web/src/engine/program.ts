@@ -131,8 +131,11 @@ function buildIntermediate(p: Profile, tpl: Template, warnings: string[]): PlanR
     : MUSCLES.filter((m) => ['chest_mid', 'back_lats', 'shoulder_side', 'legs_quad'].includes(m.id)).map((m) => m.id);
 
   const dayCount = Math.min(p.days, tpl.days.length);
-  const daySlots: string[][] = tpl.days.slice(0, dayCount).map((d) => d.slots.filter((m) => chosen.includes(m)));
+  const rawSlots: string[][] = tpl.days.slice(0, dayCount).map((d) => d.slots.filter((m) => chosen.includes(m)));
 
+  // days left empty by the filter get the whole chosen list; then any chosen muscle
+  // that still has no slot anywhere is appended to the lightest day
+  const daySlots: string[][] = rawSlots.map((s) => (s.length > 0 ? s : [...chosen]));
   const covered = new Set(daySlots.flat());
   const missing = chosen.filter((m) => !covered.has(m));
   for (const m of missing) {
@@ -143,19 +146,40 @@ function buildIntermediate(p: Profile, tpl: Template, warnings: string[]): PlanR
     daySlots[minIdx].push(m);
   }
 
+  const DAY_TARGET_ITEMS = 5;
   const days: PlanDay[] = [];
   for (let i = 0; i < dayCount; i++) {
     const used = new Set<string>();
     const items: PlannedExercise[] = [];
-    for (const muscle of daySlots[i]) {
-      const ex = pickForMuscle(muscle, used, p);
-      if (!ex) {
-        warnings.push(`没有找到「${muscleName(muscle)}」可用的动作，换个器械条件或去掉该部位`);
-        continue;
-      }
+    const push = (ex: Exercise) => {
       used.add(ex.id);
       const r = rx(p.goal, ex);
       items.push({ exercise: ex, ...r });
+    };
+    for (const muscle of daySlots[i]) {
+      const ex = pickForMuscle(muscle, used, p);
+      if (ex) push(ex);
+    }
+    // top up the day: prefer muscles with the fewest exercises, at most 2 per muscle
+    const pool = Array.from(new Set(daySlots[i]));
+    const countOf = (m: string) => items.filter((it) => it.exercise.primary.includes(m)).length;
+    let guard = 0;
+    while (items.length < DAY_TARGET_ITEMS && guard < pool.length * 4) {
+      guard++;
+      const cands = pool.filter((m) => countOf(m) < 2).sort((a, b) => countOf(a) - countOf(b));
+      let added = false;
+      for (const m of cands) {
+        const ex = pickForMuscle(m, used, p);
+        if (ex) {
+          push(ex);
+          added = true;
+          break;
+        }
+      }
+      if (!added) break;
+    }
+    if (items.length === 0) {
+      warnings.push(`第 ${i + 1} 天没有可用动作，换个器械条件或去掉该部位`);
     }
     days.push({ name: tpl.days[i].name, items });
   }

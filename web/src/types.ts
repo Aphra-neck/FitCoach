@@ -61,4 +61,5 @@ export interface Food {
   cat: string;
   state?: string;
   meal: string[];
+  max?: number;
 }

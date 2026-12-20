@@ -4,14 +4,31 @@ import PlanPage from './pages/PlanPage';
 import DietPage from './pages/DietPage';
 import AnalyzePage from './pages/AnalyzePage';
 import LibraryPage from './pages/LibraryPage';
-import { loadProfile, saveProfile } from './store';
+import { DEFAULT_PROFILE, loadProfile, saveProfile } from './store';
 import type { Profile } from './types';
 
 const TABS = ['计划', '饮食', '分析', '动作库'];
 
+function initialProfile(): Profile | null {
+  const saved = loadProfile();
+  if (saved) return saved;
+  const q = new URLSearchParams(location.search);
+  const demo = q.get('demo');
+  if (demo === 'beginner' || demo === 'intermediate') {
+    return { ...DEFAULT_PROFILE, tier: demo };
+  }
+  if (demo === '1') return { ...DEFAULT_PROFILE, tier: 'beginner' };
+  return null;
+}
+
+function initialTab(): number {
+  const t = Number(new URLSearchParams(location.search).get('tab') ?? '0');
+  return Number.isInteger(t) && t >= 0 && t < TABS.length ? t : 0;
+}
+
 export default function App() {
-  const [profile, setProfile] = useState<Profile | null>(() => loadProfile());
-  const [tab, setTab] = useState(0);
+  const [profile, setProfile] = useState<Profile | null>(() => initialProfile());
+  const [tab, setTab] = useState(() => initialTab());
   const [editing, setEditing] = useState(false);
 
   if (!profile) {
