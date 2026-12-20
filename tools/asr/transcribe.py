@@ -29,6 +29,24 @@ def register_cuda_dlls() -> None:
             pass
 
 
+def patch_av() -> None:
+    """PyAV >= 17 removed the metadata_errors kwarg that faster-whisper still passes."""
+    try:
+        import av
+    except Exception:
+        return
+    orig = av.open
+    if getattr(orig, "_fw_patched", False):
+        return
+
+    def open_compat(*args, **kwargs):
+        kwargs.pop("metadata_errors", None)
+        return orig(*args, **kwargs)
+
+    open_compat._fw_patched = True  # type: ignore[attr-defined]
+    av.open = open_compat
+
+
 def find_audio(ep: str):
     for p in sorted(RAW.glob(f"{ep}.*")):
         if p.suffix not in (".part", ".ytdl"):
@@ -49,6 +67,7 @@ def main() -> None:
         sys.exit(f"audio not found for {args.ep}; run download_audio.py first")
 
     register_cuda_dlls()
+    patch_av()
     from faster_whisper import WhisperModel
 
     model = None
