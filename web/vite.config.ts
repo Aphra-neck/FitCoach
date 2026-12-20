@@ -7,6 +7,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        maximumFileSizeToCacheInBytes: 32 * 1024 * 1024,
+      },
       manifest: {
         name: 'Fitness Coach',
         short_name: 'FitCoach',

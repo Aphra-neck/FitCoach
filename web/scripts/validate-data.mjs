@@ -59,10 +59,23 @@ for (const f of foods) {
   if (f.protein * 4 + f.carb * 4 + f.fat * 9 > f.kcal * 1.25 + 30) errors.push(`${f.id}: macro/kcal mismatch`);
 }
 
+const rules = read('rules.json');
+const SIGNALS = ['knee', 'elbow', 'hip', 'arm_down'];
+const CHECK_CODES = ['rom', 'tempo', 'trunk', 'symmetry', 'swing'];
+if (rules.length < 4) errors.push(`rules: ${rules.length} < 4`);
+for (const r of rules) {
+  if (!exIds.has(r.exercise)) errors.push(`rule: unknown exercise ${r.exercise}`);
+  if (!SIGNALS.includes(r.signal)) errors.push(`rule ${r.exercise}: unknown signal ${r.signal}`);
+  for (const c of r.checks) {
+    if (!CHECK_CODES.includes(c.code)) errors.push(`rule ${r.exercise}: unknown check ${c.code}`);
+  }
+}
+
 console.log(`muscles: ${muscles.length}`);
 console.log(`exercises: ${exercises.length} (beginner ${begCount}, intermediate ${intCount})`);
 console.log(`templates: ${templates.length}`);
 console.log(`foods: ${foods.length}`);
+console.log(`rules: ${rules.length}`);
 
 if (errors.length) {
   console.error('\nERRORS:');

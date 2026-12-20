@@ -46,7 +46,7 @@ def fetch_range(url: str, start: int, end: int, retries: int = 6) -> bytes:
 
 def download(url: str, dest: pathlib.Path, threads: int = 16, chunk_mb: int = 8) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    size, final = head_size(url)
+    size, final = with_retry(lambda: head_size(url))
     if size == 0:
         raise RuntimeError(f"empty file: {url}")
     if dest.exists() and dest.stat().st_size == size:
@@ -77,15 +77,30 @@ def download(url: str, dest: pathlib.Path, threads: int = 16, chunk_mb: int = 8)
     log(f"done {dest.name} ({size / 1e6:.1f} MB) in {time.time() - t0:.0f}s")
 
 
+def with_retry(fn, attempts: int = 6, wait: float = 3.0):
+    last = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:
+            last = exc
+            log(f"  retry {i + 1}/{attempts} after error: {type(exc).__name__}: {exc}")
+            time.sleep(wait * (i + 1))
+    raise last
+
+
 def pypi_win_wheel(pkg: str):
-    d = json.loads(OPENER.open(f"https://pypi.org/pypi/{pkg}/json", timeout=30).read())
-    files = list(d["urls"])
-    if not any("win_amd64" in f["filename"] for f in files):
-        files = [f for rel in d["releases"].values() for f in rel]
-    wins = [f for f in files if "win_amd64" in f["filename"] and f["filename"].endswith(".whl")]
-    wins.sort(key=lambda f: f.get("upload_time_iso_8601", ""))
-    best = wins[-1]
-    return best["filename"], best["url"], best["size"]
+    def probe():
+        d = json.loads(OPENER.open(f"https://pypi.org/pypi/{pkg}/json", timeout=30).read())
+        files = list(d["urls"])
+        if not any("win_amd64" in f["filename"] for f in files):
+            files = [f for rel in d["releases"].values() for f in rel]
+        wins = [f for f in files if "win_amd64" in f["filename"] and f["filename"].endswith(".whl")]
+        wins.sort(key=lambda f: f.get("upload_time_iso_8601", ""))
+        best = wins[-1]
+        return best["filename"], best["url"], best["size"]
+
+    return with_retry(probe)
 
 
 def fetch_wheels() -> None:
@@ -96,7 +111,7 @@ def fetch_wheels() -> None:
             log(f"skip wheel {name}")
             continue
         log(f"fetch wheel {name} ({size / 1e6:.0f} MB)")
-        download(url, dest)
+        with_retry(lambda: download(url, dest))
 
 
 def fetch_model() -> pathlib.Path:
@@ -105,7 +120,7 @@ def fetch_model() -> pathlib.Path:
         dest = mdir / fn
         url = f"{HF}/{MODEL_REPO}/resolve/main/{fn}"
         log(f"fetch model file {fn}")
-        download(url, dest)
+        with_retry(lambda: download(url, dest), attempts=4)
     return mdir
 
 

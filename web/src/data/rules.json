@@ -1,0 +1,195 @@
+[
+  {
+    "exercise": "barbell_squat",
+    "name_zh": "杠铃深蹲（或高脚杯 / 自重深蹲通用）",
+    "view": "side",
+    "view_hint": "侧面 90°，离 2–3 米，画面里从头顶到脚底都完整，固定手机不要晃",
+    "signal": "knee",
+    "top_min": 160,
+    "bottom_max": 100,
+    "checks": [
+      {
+        "code": "rom",
+        "joint": "knee",
+        "dir": "flex",
+        "target": [
+          70,
+          105
+        ],
+        "tol": 10,
+        "msg": "下蹲不够深（大腿没到水平）",
+        "cue": "蹲到大腿与地面平行或略低，再站起来"
+      },
+      {
+        "code": "tempo",
+        "ecc_min": 0.8,
+        "con_min": 0.5,
+        "msg": "下放或起身太快，没控制住",
+        "cue": "离心 2 秒控制下蹲，起身 1 秒，底部不弹"
+      },
+      {
+        "code": "trunk",
+        "joint": "trunk",
+        "target": [
+          10,
+          50
+        ],
+        "msg": "躯干过度前倾 / 弯腰",
+        "cue": "收腹挺胸，重心放脚掌中部，蹲下时背保持中立"
+      }
+    ]
+  },
+  {
+    "exercise": "db_rdl",
+    "name_zh": "哑铃罗马尼亚硬拉",
+    "view": "side",
+    "view_hint": "侧面 90°，能同时看到肩、髋、膝、脚踝，离 2–3 米",
+    "signal": "hip",
+    "top_min": 155,
+    "bottom_max": 105,
+    "checks": [
+      {
+        "code": "rom",
+        "joint": "hip",
+        "dir": "flex",
+        "target": [
+          60,
+          100
+        ],
+        "tol": 8,
+        "msg": "下放过浅（臀部后推不够）",
+        "cue": "屈髋把哑铃下放到膝下，感觉大腿后侧拉紧再起身"
+      },
+      {
+        "code": "tempo",
+        "ecc_min": 1.0,
+        "con_min": 0.5,
+        "msg": "下放或起身太快，没控制住",
+        "cue": "离心 2 秒下放，夹臀发力起身"
+      },
+      {
+        "code": "trunk",
+        "joint": "trunk",
+        "target": [
+          20,
+          75
+        ],
+        "msg_low": "屈髋不足（躯干太直，像在屈膝）",
+        "msg": "弯腰塌腰（背部没有保持平直）",
+        "cue": "屁股向后推、背保持一条直线，哑铃贴腿滑动"
+      }
+    ]
+  },
+  {
+    "exercise": "barbell_bench_press",
+    "name_zh": "卧推（杠铃 / 哑铃通用）",
+    "view": "side",
+    "view_hint": "侧面 90° 拍上半身，能看到肩、肘、手腕；手机高度与胸口同高",
+    "signal": "elbow",
+    "top_min": 140,
+    "bottom_max": 100,
+    "checks": [
+      {
+        "code": "rom",
+        "joint": "elbow",
+        "dir": "flex",
+        "target": [
+          65,
+          90
+        ],
+        "tol": 8,
+        "msg": "下放不够深（肘部没到约 90°）",
+        "cue": "控制下放到杠铃轻触下胸线，大臂约与地面平行"
+      },
+      {
+        "code": "tempo",
+        "ecc_min": 0.8,
+        "con_min": 0.4,
+        "msg": "下落太快 / 反弹借力",
+        "cue": "离心 2 秒，轻触胸停顿一下再推起"
+      }
+    ]
+  },
+  {
+    "exercise": "db_bicep_curl",
+    "name_zh": "哑铃弯举",
+    "view": "front",
+    "view_hint": "正面 0°（手机对着你），能同时看到两只手；大臂贴住身体两侧",
+    "signal": "elbow",
+    "top_min": 150,
+    "bottom_max": 75,
+    "checks": [
+      {
+        "code": "rom",
+        "joint": "elbow",
+        "dir": "flex",
+        "target": [
+          55,
+          75
+        ],
+        "tol": 10,
+        "msg": "下放幅度不够（手臂没接近伸直）",
+        "cue": "下放到肘约 20–30° 再弯，不要完全锁死"
+      },
+      {
+        "code": "tempo",
+        "ecc_min": 1.0,
+        "con_min": 0.6,
+        "msg": "下放太快 / 靠惯性甩",
+        "cue": "下放 2 秒控制，上举 1 秒"
+      },
+      {
+        "code": "swing",
+        "max_delta": 20,
+        "msg": "大臂前摆借力",
+        "cue": "大臂夹紧身体不动，只动小臂"
+      },
+      {
+        "code": "symmetry",
+        "joint": "elbow",
+        "max_diff": 15,
+        "msg": "左右手臂弯曲不一致",
+        "cue": "两侧同步，弱侧注意不要借力"
+      }
+    ],
+    "lift_first": true
+  },
+  {
+    "exercise": "lateral_raise",
+    "name_zh": "哑铃侧平举",
+    "view": "front",
+    "view_hint": "正面 0°，双臂全程在画面内；离 2–3 米，略低机位向上拍",
+    "signal": "arm_down",
+    "top_min": 155,
+    "bottom_max": 100,
+    "checks": [
+      {
+        "code": "rom",
+        "joint": "abduct",
+        "dir": "ext",
+        "target": [
+          75,
+          100
+        ],
+        "tol": 10,
+        "msg": "抬得不够高（没到肩水平）",
+        "cue": "抬到与肩同高（大臂约 90°）即可，不用更高"
+      },
+      {
+        "code": "tempo",
+        "ecc_min": 1.0,
+        "con_min": 0.6,
+        "msg": "下放 / 上举太快，靠惯性",
+        "cue": "下放 2–3 秒控制，上举 1 秒，不甩"
+      },
+      {
+        "code": "symmetry",
+        "joint": "abduct",
+        "max_diff": 15,
+        "msg": "左右抬得不一样高（可能一边耸肩）",
+        "cue": "两侧同步抬到同一高度，沉肩不耸肩"
+      }
+    ],
+    "lift_first": true
+  }
+]

@@ -2,12 +2,15 @@ import musclesJson from './muscles.json';
 import exercisesJson from './exercises.json';
 import splitsJson from './splits.json';
 import foodsJson from './foods.json';
+import rulesJson from './rules.json';
 import type { Exercise, Food, Muscle, Template } from '../types';
+import type { Rule } from '../engine/pose/core';
 
 export const MUSCLES = musclesJson as Muscle[];
 export const EXERCISES = exercisesJson as unknown as Exercise[];
 export const TEMPLATES = splitsJson as unknown as Template[];
 export const FOODS = foodsJson as unknown as Food[];
+export const RULES = rulesJson as unknown as Rule[];
 
 export const muscleName = (id: string): string =>
   MUSCLES.find((m) => m.id === id)?.name_zh ?? id;

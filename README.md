@@ -48,7 +48,11 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # tsc --noEmit && vite build
 npm run validate   # 校验 src/data 下的 JSON 数据
+npm run test:pose  # 合成关键点验证 rep 切分 / 规则判断
 ```
+
+MediaPipe 的 wasm 与姿态模型已本地化到 `web/public/wasm/` 和 `web/public/models/pose_landmarker_full.task`，不依赖外网 CDN。
+调试入口：`http://localhost:5173/?demo=beginner&tab=2`（`demo` 取 `beginner|intermediate`，`tab` 取 `0..3`）。
 
 首次打开选档位（新手 / 中手）→ 填身体数据 → 进入 4 个 tab。
 
@@ -74,7 +78,7 @@ python -m venv .venv
 | M1 | 数据层：19 肌群 / 45 动作 / 6 模板 / 50 食物 | 完成 |
 | M2 | 计划页：双档生成 + 周组数覆盖 | 完成 |
 | M3 | 饮食页：BMR/TDEE/宏量/餐单/换一套 | 完成 |
-| M4 | 动作分析：PoseLandmarker + rep 状态机 + 规则评分 | 进行中 |
+| M4 | 动作分析：PoseLandmarker + rep 状态机 + 规则评分（深蹲 / RDL / 卧推 / 弯举 / 侧平举） | 完成 |
 | M5 | 打包 + 文档 | 待做 |
 
 ## 数据来源与版权声明
