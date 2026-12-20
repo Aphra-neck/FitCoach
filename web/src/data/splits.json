@@ -1,0 +1,55 @@
+[
+  {
+    "key": "full2", "tier": "beginner", "name": "全身 A/B", "slotType": "pattern",
+    "days": [
+      { "name": "全身 A", "slots": ["squat", "push_h", "pull_h", "core"] },
+      { "name": "全身 B", "slots": ["hinge", "push_v", "pull_v", "core"] }
+    ]
+  },
+  {
+    "key": "full3", "tier": "beginner", "name": "全身 A/B/C", "slotType": "pattern",
+    "days": [
+      { "name": "全身 A", "slots": ["squat", "push_h", "pull_h", "core"] },
+      { "name": "全身 B", "slots": ["hinge", "push_v", "pull_v", "core"] },
+      { "name": "全身 C", "slots": ["squat", "push_h", "pull_v", "core"] }
+    ]
+  },
+  {
+    "key": "ppl3", "tier": "intermediate", "name": "推 / 拉 / 腿", "slotType": "muscle",
+    "days": [
+      { "name": "推日", "slots": ["chest_mid", "chest_upper", "shoulder_front", "shoulder_side", "arm_triceps"] },
+      { "name": "拉日", "slots": ["back_lats", "back_mid", "shoulder_rear", "arm_biceps", "arm_biceps"] },
+      { "name": "腿日", "slots": ["legs_quad", "legs_ham", "legs_glute", "legs_calf", "abs_rectus"] }
+    ]
+  },
+  {
+    "key": "ul4", "tier": "intermediate", "name": "上肢 / 下肢", "slotType": "muscle",
+    "days": [
+      { "name": "上肢 A", "slots": ["chest_mid", "back_lats", "shoulder_side", "arm_biceps", "arm_triceps"] },
+      { "name": "下肢 A", "slots": ["legs_quad", "legs_ham", "legs_glute", "legs_calf"] },
+      { "name": "上肢 B", "slots": ["chest_upper", "back_mid", "shoulder_rear", "arm_biceps", "arm_triceps"] },
+      { "name": "下肢 B", "slots": ["legs_quad", "legs_ham", "legs_glute", "abs_rectus"] }
+    ]
+  },
+  {
+    "key": "ppl_ul5", "tier": "intermediate", "name": "推 / 拉 / 腿 / 上肢 / 弱项", "slotType": "muscle",
+    "days": [
+      { "name": "推日", "slots": ["chest_mid", "chest_upper", "shoulder_front", "shoulder_side", "arm_triceps"] },
+      { "name": "拉日", "slots": ["back_lats", "back_mid", "shoulder_rear", "arm_biceps", "arm_biceps"] },
+      { "name": "腿日", "slots": ["legs_quad", "legs_ham", "legs_glute", "legs_calf", "abs_rectus"] },
+      { "name": "上肢日", "slots": ["chest_mid", "back_lats", "shoulder_side", "arm_biceps", "arm_triceps"] },
+      { "name": "弱项日", "slots": ["chest_upper", "shoulder_rear", "legs_glute", "abs_oblique"] }
+    ]
+  },
+  {
+    "key": "ppl6", "tier": "intermediate", "name": "推 / 拉 / 腿 ×2", "slotType": "muscle",
+    "days": [
+      { "name": "推日 A", "slots": ["chest_mid", "chest_upper", "shoulder_front", "shoulder_side", "arm_triceps"] },
+      { "name": "拉日 A", "slots": ["back_lats", "back_mid", "shoulder_rear", "arm_biceps", "arm_biceps"] },
+      { "name": "腿日 A", "slots": ["legs_quad", "legs_ham", "legs_glute", "legs_calf", "abs_rectus"] },
+      { "name": "推日 B", "slots": ["chest_mid", "chest_upper", "shoulder_side", "arm_triceps", "abs_oblique"] },
+      { "name": "拉日 B", "slots": ["back_lats", "back_mid", "shoulder_rear", "arm_biceps", "arm_biceps"] },
+      { "name": "腿日 B", "slots": ["legs_quad", "legs_ham", "legs_glute", "legs_calf", "abs_rectus"] }
+    ]
+  }
+]

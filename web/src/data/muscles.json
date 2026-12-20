@@ -1,0 +1,21 @@
+[
+  { "id": "chest_upper", "name_zh": "上胸", "group": "胸" },
+  { "id": "chest_mid", "name_zh": "中胸", "group": "胸" },
+  { "id": "chest_lower", "name_zh": "下胸", "group": "胸" },
+  { "id": "shoulder_front", "name_zh": "肩前束", "group": "肩" },
+  { "id": "shoulder_side", "name_zh": "肩中束", "group": "肩" },
+  { "id": "shoulder_rear", "name_zh": "肩后束", "group": "肩" },
+  { "id": "back_lats", "name_zh": "背阔肌", "group": "背" },
+  { "id": "back_mid", "name_zh": "中背", "group": "背" },
+  { "id": "back_erector", "name_zh": "竖脊肌", "group": "背" },
+  { "id": "back_traps", "name_zh": "上斜方肌", "group": "背" },
+  { "id": "arm_biceps", "name_zh": "肱二头肌", "group": "臂" },
+  { "id": "arm_triceps", "name_zh": "肱三头肌", "group": "臂" },
+  { "id": "arm_forearm", "name_zh": "前臂", "group": "臂" },
+  { "id": "abs_rectus", "name_zh": "腹直肌", "group": "核心" },
+  { "id": "abs_oblique", "name_zh": "腹斜肌", "group": "核心" },
+  { "id": "legs_quad", "name_zh": "股四头肌", "group": "腿" },
+  { "id": "legs_ham", "name_zh": "腘绳肌", "group": "腿" },
+  { "id": "legs_glute", "name_zh": "臀大肌", "group": "腿" },
+  { "id": "legs_calf", "name_zh": "小腿", "group": "腿" }
+]

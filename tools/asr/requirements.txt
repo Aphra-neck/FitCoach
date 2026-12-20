@@ -1,0 +1,5 @@
+yt-dlp
+faster-whisper
+# CUDA runtime for GPU transcription on Windows (optional, auto fallback to CPU)
+nvidia-cublas-cu12
+nvidia-cudnn-cu12

@@ -1,0 +1,19 @@
+# dependencies / build
+node_modules/
+dist/
+dev-dist/
+
+# python / asr
+tools/asr/.venv/
+tools/asr/raw/
+tools/asr/install.log
+__pycache__/
+*.pyc
+
+# transcribed notes (copyright: internal study only, not committed)
+docs/notes/
+
+# misc
+*.local
+.DS_Store
+Thumbs.db

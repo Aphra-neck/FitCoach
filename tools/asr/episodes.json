@@ -1,0 +1,10 @@
+[
+  { "ep": "b1", "tier": "beginner", "bvid": "BV1Hk4y187jF", "title": "新手-必修-训练框架", "duration": 3394 },
+  { "ep": "b2", "tier": "beginner", "bvid": "BV1zu4m1N76R", "title": "新手-必修-增肌减脂饮食底表", "duration": 2503 },
+  { "ep": "b3", "tier": "beginner", "bvid": "BV1yX4y1q7LP", "title": "新手-选修-饮食全解", "duration": 6646 },
+  { "ep": "i1", "tier": "intermediate", "bvid": "BV1mM6JY6Ei9", "title": "中手-第1集-关节活动", "duration": 3098 },
+  { "ep": "i2", "tier": "intermediate", "bvid": "BV1YgcdeqE7y", "title": "中手-第2集-练胸", "duration": 3887 },
+  { "ep": "i3", "tier": "intermediate", "bvid": "BV167LAzaE14", "title": "中手-第3集-练肩", "duration": 3955 },
+  { "ep": "i4", "tier": "intermediate", "bvid": "BV1jEnuz9ESc", "title": "中手-第4集-练背", "duration": 5652 },
+  { "ep": "i5", "tier": "intermediate", "bvid": "BV1X1Lj66ENe", "title": "中手-第5集-练臂&腹", "duration": 5057 }
+]
