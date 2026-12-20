@@ -14,16 +14,19 @@ OUT = ROOT.parent.parent / "docs" / "notes"
 def register_cuda_dlls() -> None:
     if os.name != "nt":
         return
-    for name in ("nvidia.cublas", "nvidia.cudnn", "nvidia.cuda_runtime"):
+    import site
+
+    dirs = set()
+    for sp in site.getsitepackages():
+        nv = pathlib.Path(sp) / "nvidia"
+        if nv.exists():
+            for dll in nv.rglob("*.dll"):
+                dirs.add(str(dll.parent))
+    for d in sorted(dirs):
         try:
-            pkg = importlib.import_module(name)
+            os.add_dll_directory(d)
         except Exception:
-            continue
-        for dll in pathlib.Path(pkg.__file__).parent.rglob("*.dll"):
-            try:
-                os.add_dll_directory(str(dll.parent))
-            except Exception:
-                pass
+            pass
 
 
 def find_audio(ep: str):

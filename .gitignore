@@ -6,6 +6,8 @@ dev-dist/
 # python / asr
 tools/asr/.venv/
 tools/asr/raw/
+tools/asr/wheels/
+tools/asr/models/
 tools/asr/install.log
 __pycache__/
 *.pyc
