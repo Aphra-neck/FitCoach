@@ -8,6 +8,7 @@ tools/asr/.venv/
 tools/asr/raw/
 tools/asr/wheels/
 tools/asr/models/
+tools/asr/cuda12/
 tools/asr/install.log
 __pycache__/
 *.pyc

@@ -21,8 +21,27 @@ def register_cuda_dlls() -> None:
         nv = pathlib.Path(sp) / "nvidia"
         if nv.exists():
             for dll in nv.rglob("*.dll"):
-                dirs.add(str(dll.parent))
-    for d in sorted(dirs):
+                dirs.add(dll.parent)
+    if not dirs:
+        return
+
+    # ctranslate2 builds the path %CUDA_PATH%\bin\<lib>.dll by itself, so expose a
+    # flat "cuda12\bin" folder with hard links to every nvidia wheel DLL.
+    flat = ROOT / "cuda12" / "bin"
+    flat.mkdir(parents=True, exist_ok=True)
+    for d in dirs:
+        for dll in d.glob("*.dll"):
+            dst = flat / dll.name
+            if not dst.exists():
+                try:
+                    os.link(dll, dst)
+                except OSError:
+                    pass
+
+    os.environ["CUDA_PATH"] = str(ROOT / "cuda12")
+    extra = [str(x) for x in dirs] + [str(flat)]
+    os.environ["PATH"] = os.pathsep.join(extra) + os.pathsep + os.environ.get("PATH", "")
+    for d in extra:
         try:
             os.add_dll_directory(d)
         except Exception:
