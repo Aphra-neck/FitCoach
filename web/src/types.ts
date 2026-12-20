@@ -35,7 +35,7 @@ export interface Exercise {
   cues_beginner?: string[];
   cues_intermediate?: string[];
   mistakes: string[];
-  source: unknown;
+  source: { ep: string; t: number } | null;
 }
 
 export interface TemplateDay {

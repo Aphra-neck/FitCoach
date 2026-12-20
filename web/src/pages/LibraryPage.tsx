@@ -2,6 +2,19 @@ import { useState } from 'react';
 import { EQUIPMENT_LABELS, EXERCISES, muscleName, exerciseName } from '../data';
 import type { Profile } from '../types';
 
+const EP_LABEL: Record<string, string> = {
+  b1: '新手·训练框架',
+  b2: '新手·饮食底表',
+  b3: '新手·饮食全解',
+  i1: '中手·关节活动',
+  i2: '中手·练胸',
+  i3: '中手·练肩',
+  i4: '中手·练背',
+  i5: '中手·练臂&腹',
+};
+
+const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+
 export default function LibraryPage({ profile }: { profile: Profile }) {
   const [q, setQ] = useState('');
   const [onlyTier, setOnlyTier] = useState(true);
@@ -89,6 +102,14 @@ export default function LibraryPage({ profile }: { profile: Profile }) {
                       {e.equipment.map((x) => EQUIPMENT_LABELS[x] ?? x).join(' / ')}
                     </div>
                   </div>
+                  {e.source && (
+                    <div className="lib-block">
+                      <b>视频出处</b>
+                      <div className="muted small">
+                        {EP_LABEL[e.source.ep] ?? e.source.ep} · {fmtTime(e.source.t)}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
