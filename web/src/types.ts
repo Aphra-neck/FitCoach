@@ -1,5 +1,5 @@
 export type Tier = 'beginner' | 'intermediate';
-export type Goal = 'muscle_gain' | 'strength' | 'fat_loss' | 'general';
+export type Goal = 'muscle_gain' | 'recomp' | 'strength' | 'fat_loss' | 'general';
 export type Sex = 'male' | 'female';
 
 export interface Profile {

@@ -1556,5 +1556,85 @@
    "幅度太小"
   ],
   "source": null
+ },
+ {
+  "id": "db_bent_over_row",
+  "name_zh": "双哑铃俯身划船",
+  "tiers": [
+   "beginner",
+   "intermediate"
+  ],
+  "primary": [
+   "back_lats"
+  ],
+  "secondary": [
+   "back_erector"
+  ],
+  "equipment": [
+   "dumbbell"
+  ],
+  "pattern": "pull_h",
+  "difficulty": 2,
+  "alternatives": [
+   "one_arm_db_row",
+   "seated_cable_row",
+   "barbell_row"
+  ],
+  "cues_beginner": [
+   "双脚站稳，屈髋俯身，背部保持自然中立",
+   "双臂自然下垂，将哑铃拉向髋部附近",
+   "控制下放，躯干保持稳定"
+  ],
+  "cues_intermediate": [
+   "收紧腹部维持髋铰链姿势",
+   "让肘部沿身体两侧向后移动",
+   "选择无需甩动躯干也能完成的重量"
+  ],
+  "mistakes": [
+   "用腰部甩动借力",
+   "耸肩拉起哑铃",
+   "下放失控"
+  ],
+  "source": null
+ },
+ {
+  "id": "barbell_rdl",
+  "name_zh": "杠铃罗马尼亚硬拉",
+  "tiers": [
+   "beginner",
+   "intermediate"
+  ],
+  "primary": [
+   "legs_ham"
+  ],
+  "secondary": [
+   "legs_glute",
+   "back_erector"
+  ],
+  "equipment": [
+   "barbell"
+  ],
+  "pattern": "hinge",
+  "difficulty": 2,
+  "alternatives": [
+   "db_rdl",
+   "hip_thrust"
+  ],
+  "cues_beginner": [
+   "站稳后从直立位开始，膝盖微屈",
+   "臀部向后移动，杠铃靠近腿部下放",
+   "在能维持背部中立的幅度内停下，再伸髋站起"
+  ],
+  "cues_intermediate": [
+   "保持腹部张力，膝角变化较小",
+   "避免为了下放更低而弯腰",
+   "还原到直立，不向后过度挺腰"
+  ],
+  "mistakes": [
+   "杠铃离身体太远",
+   "下放超过可控幅度",
+   "膝盖弯曲过多"
+  ],
+  "source": null
  }
 ]

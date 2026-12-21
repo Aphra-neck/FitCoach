@@ -8,6 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        globPatterns: ["**/*.{js,css,html,wasm,task,jpg,mp4,webmanifest}"],
         maximumFileSizeToCacheInBytes: 32 * 1024 * 1024,
       },
       manifest: {

@@ -233,5 +233,11 @@ function check(name, cond, extra = '') {
   check('no person: 0 reps + warning', rep.reps.length === 0 && rep.warnings.length > 0, JSON.stringify(rep.warnings));
 }
 
+const reference=squatSeries(2,{minKnee:92,down:1.4,up:1.2});
+const wide=reference.map(f=>({...f,aspect:16/9,lm:f.lm.map(p=>({...p,x:p.x/(16/9)}))}));
+const referenceReport=analyzeFrames(reference,ruleOf('barbell_squat'));
+const wideReport=analyzeFrames(wide,ruleOf('barbell_squat'));
+check('video aspect ratio preserves angles',Math.abs(wideReport.reps[0]?.mainAngle-referenceReport.reps[0]?.mainAngle)<0.2,`${wideReport.reps[0]?.mainAngle} vs ${referenceReport.reps[0]?.mainAngle}`);
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

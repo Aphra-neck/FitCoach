@@ -1,3 +1,4 @@
+import {parseProfile} from './engine/backup';
 import type { Profile } from './types';
 
 const KEY = 'fc.v1.profile';
@@ -22,16 +23,17 @@ export function loadProfile(): Profile | null {
     if (!raw) return null;
     const obj = JSON.parse(raw) as Partial<Profile>;
     if (obj.tier !== 'beginner' && obj.tier !== 'intermediate') return null;
-    return { ...DEFAULT_PROFILE, ...obj };
+    return parseProfile({ ...DEFAULT_PROFILE, ...obj });
   } catch {
     return null;
   }
 }
 
-export function saveProfile(p: Profile): void {
+export function saveProfile(p: Profile): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(p));
+    localStorage.setItem(KEY, JSON.stringify(parseProfile(p)));
+    return true;
   } catch {
-    // storage full or disabled: ignore
+    return false;
   }
 }

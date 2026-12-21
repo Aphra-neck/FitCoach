@@ -18,19 +18,40 @@ async function create(delegate: 'GPU' | 'CPU'): Promise<PoseLandmarker> {
 
 export function getLandmarker(): Promise<PoseLandmarker> {
   if (!landmarkerPromise) {
-    landmarkerPromise = create('GPU').catch(() => create('CPU'));
+    landmarkerPromise = create('GPU').catch(() => create('CPU')).catch(error=>{landmarkerPromise=null;throw error;});
   }
   return landmarkerPromise;
 }
 
-function seek(video: HTMLVideoElement, t: number): Promise<void> {
-  return new Promise((resolve) => {
-    const done = () => {
-      video.removeEventListener('seeked', done);
-      resolve();
-    };
-    video.addEventListener('seeked', done);
-    video.currentTime = t;
+// The shared VIDEO detector needs one increasing clock across all clips.
+let lastModelMs = -1;
+
+function aborted(signal?:AbortSignal) {
+  if(signal?.aborted) throw new DOMException('分析已取消','AbortError');
+}
+function waitForVideo(video:HTMLVideoElement,event:'loadedmetadata'|'seeked',signal?:AbortSignal) {
+  return new Promise<void>((resolve,reject)=>{
+    const cleanup=()=>{window.clearTimeout(timer);video.removeEventListener(event,done);video.removeEventListener('error',fail);signal?.removeEventListener('abort',cancel);};
+    const done=()=>{cleanup();resolve();};
+    const fail=()=>{cleanup();reject(new Error('视频无法读取，请尝试较短的录像或其他格式。'));};
+    const cancel=()=>{cleanup();reject(new DOMException('分析已取消','AbortError'));};
+    const timer=window.setTimeout(fail,15000);
+    video.addEventListener(event,done);video.addEventListener('error',fail);signal?.addEventListener('abort',cancel,{once:true});
+    if(signal?.aborted)cancel();
+  });
+}
+function seek(video:HTMLVideoElement,t:number,signal?:AbortSignal) {
+  aborted(signal);
+  if(video.readyState>=2&&Math.abs(video.currentTime-t)<0.00001)return Promise.resolve();
+  const ready=waitForVideo(video,'seeked',signal);video.currentTime=t;return ready;
+}
+async function modelWithAbort(signal?:AbortSignal) {
+  aborted(signal);
+  if(!signal)return getLandmarker();
+  return new Promise<PoseLandmarker>((resolve,reject)=>{
+    const cancel=()=>reject(new DOMException('分析已取消','AbortError'));
+    signal.addEventListener('abort',cancel,{once:true});
+    getLandmarker().then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancel));
   });
 }
 
@@ -38,47 +59,44 @@ export async function extractFrames(
   videoUrl: string,
   onProgress?: (p: number) => void,
   sampleFps = 10,
+  signal?: AbortSignal,
 ): Promise<Frame[]> {
-  const landmarker = await getLandmarker();
+  aborted(signal);
+  if(!Number.isFinite(sampleFps)||sampleFps<1||sampleFps>30)throw new Error('采样率无效');
   const video = document.createElement('video');
-  video.src = videoUrl;
   video.muted = true;
   video.playsInline = true;
   video.preload = 'auto';
+  try {
+    const ready = waitForVideo(video, 'loadedmetadata',signal);
+    video.src = videoUrl;
+    await ready;
+    // Some WebM recordings lack duration metadata until the decoder reaches the end.
+    if (video.duration === Infinity) await seek(video, 1e9,signal);
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0.2) throw new Error('视频时长太短或无法读取');
 
-  await new Promise<void>((resolve, reject) => {
-    video.onloadedmetadata = () => resolve();
-    video.onerror = () => reject(new Error('视频无法读取（格式不支持？）'));
-  });
-
-  const duration = Number.isFinite(video.duration) ? video.duration : 0;
-  if (duration <= 0.2) throw new Error('视频时长太短或无法读取');
-
-  const step = 1 / sampleFps;
-  const total = Math.max(1, Math.floor(duration / step));
-  const frames: Frame[] = [];
-  let lastT = -1;
-
-  for (let i = 0; i < total; i++) {
-    const t = Math.min(i * step, Math.max(0, duration - 0.03));
-    if (t > lastT) {
-      await seek(video, t);
-      lastT = t;
-      let lm: Landmark[] | null = null;
-      try {
-        const res = landmarker.detectForVideo(video, Math.round(t * 1000));
-        const first = res.landmarks && res.landmarks[0];
-        if (first && first.length >= 29) {
-          lm = first.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility ?? 1 }));
-        }
-      } catch {
-        lm = null;
-      }
-      frames.push({ t, lm });
+    if(duration>120)throw new Error('请选取 2 分钟以内的视频片段再分析');
+    const landmarker = await modelWithAbort(signal);
+    aborted(signal);
+    const baseMs = lastModelMs + 1;
+    const total = Math.max(1, Math.floor(duration * sampleFps));
+    const frames: Frame[] = [];
+    for (let i = 0; i < total; i++) {
+      const t = i / sampleFps;
+      await seek(video, t,signal);
+      aborted(signal);
+      lastModelMs = Math.max(lastModelMs + 1, baseMs + Math.round(t * 1000));
+      const first = landmarker.detectForVideo(video, lastModelMs).landmarks?.[0];
+      const lm: Landmark[] | null = first && first.length >= 29
+        ? first.map(p => ({ x: p.x, y: p.y, visibility: p.visibility ?? 1 }))
+        : null;
+      frames.push({ t, lm, aspect:video.videoWidth/video.videoHeight });
+      onProgress?.((i + 1) / total);
     }
-    onProgress?.((i + 1) / total);
+    return frames;
+  } finally {
+    video.removeAttribute('src');
+    video.load();
   }
-
-  video.src = '';
-  return frames;
 }

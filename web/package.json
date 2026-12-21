@@ -1,24 +1,45 @@
 {
   "name": "fitness-coach-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.8.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "validate": "node scripts/validate-data.mjs",
-    "test:pose": "node scripts/test-pose.mjs"
+    "test:pose": "node scripts/test-pose.mjs",
+    "test:workout": "node scripts/test-workout.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "test:goal": "node scripts/test-goal.mjs",
+    "test:camera": "node scripts/test-camera.mjs",
+    "test:mobile": "node --test scripts/test-mobile.mjs",
+    "test:v08": "node scripts/test-v08.mjs",
+    "test:v08-ui": "node --test scripts/test-v08-ui.mjs",
+    "test:motion": "node scripts/test-motion.mjs",
+    "test:gym": "node scripts/test-gym.mjs",
+    "test:offline": "node scripts/test-offline.mjs",
+    "test": "npm run validate && npm run test:camera && npm run test:workout && npm run test:goal && npm run test:pose && npm run test:v08 && npm run test:diet && npm run test:motion && npm run test:mobile && npm run test:v08-ui && npm run test:gym",
+    "test:diet": "node scripts/test-diet.mjs && node --test scripts/test-diet-ui.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@mediapipe/tasks-vision": "0.10.14",
+    "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.66.1",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vite-plugin-pwa": "^0.20.5"

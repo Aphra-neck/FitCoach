@@ -1,3 +1,4 @@
+import { Guide, motions } from '../components/Demo';
 import { useState } from 'react';
 import { EQUIPMENT_LABELS, EXERCISES, muscleName, exerciseName } from '../data';
 import type { Profile } from '../types';
@@ -15,13 +16,15 @@ const EP_LABEL: Record<string, string> = {
 
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 
-export default function LibraryPage({ profile }: { profile: Profile }) {
+export default function LibraryPage({ profile, analyze }: { profile: Profile; analyze:(id:string)=>void }) {
   const [q, setQ] = useState('');
   const [onlyTier, setOnlyTier] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const [animated,setAnimated]=useState(false);
   const kw = q.trim();
   const list = EXERCISES.filter((e) => {
+    if (animated && !motions.has(e.id)) return false;
     if (onlyTier && !e.tiers.includes(profile.tier)) return false;
     if (!kw) return true;
     return e.name_zh.includes(kw) || e.primary.some((m) => muscleName(m).includes(kw));
@@ -45,21 +48,17 @@ export default function LibraryPage({ profile }: { profile: Profile }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <p className="muted small">共 {list.length} 个动作</p>
+        <div className="row-between"><span className="muted small">共 {list.length} 个动作</span><button className={`chip clickable ${animated?'active':''}`} aria-pressed={animated} onClick={()=>setAnimated(!animated)}>3D 演示</button></div>
       </div>
 
       <div className="lib-list">
         {list.map((e) => {
           const open = openId === e.id;
-          const cues =
-            profile.tier === 'beginner'
-              ? e.cues_beginner ?? e.cues_intermediate ?? []
-              : e.cues_intermediate ?? e.cues_beginner ?? [];
           return (
             <div className={`card lib-card ${open ? 'open' : ''}`} key={e.id}>
               <button className="lib-head" onClick={() => setOpenId(open ? null : e.id)}>
                 <div>
-                  <div className="lib-name">{e.name_zh}</div>
+                  <div className="lib-name">{e.name_zh} {motions.has(e.id) && <small className="tag">3D</small>}</div>
                   <div className="lib-sub">
                     {e.primary.map(muscleName).join(' / ')}
                     {e.secondary.length > 0 && (
@@ -74,22 +73,7 @@ export default function LibraryPage({ profile }: { profile: Profile }) {
               </button>
               {open && (
                 <div className="lib-body">
-                  <div className="lib-block">
-                    <b>要点</b>
-                    <ul>
-                      {cues.map((c, i) => (
-                        <li key={i}>{c}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="lib-block">
-                    <b>常见错误</b>
-                    <ul>
-                      {e.mistakes.map((c, i) => (
-                        <li key={i}>{c}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  <Guide id={e.id} tier={profile.tier} analyze={analyze}/>
                   {e.alternatives.length > 0 && (
                     <div className="lib-block">
                       <b>替换动作</b>

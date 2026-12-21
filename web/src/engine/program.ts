@@ -32,6 +32,7 @@ type GoalKey = Profile['goal'];
 
 const RX: Record<GoalKey, { c: [number, string, string]; i: [number, string, string] }> = {
   muscle_gain: { c: [4, '8-12', '7-8'], i: [3, '10-15', '8'] },
+  recomp: { c: [4, '8-12', '7-8'], i: [3, '10-15', '8'] },
   strength: { c: [5, '3-6', '8-9'], i: [3, '8-10', '7-8'] },
   fat_loss: { c: [3, '12-15', '7-8'], i: [3, '15-20', '8'] },
   general: { c: [3, '10-12', '7'], i: [2, '12-15', '7'] },
@@ -42,6 +43,7 @@ function isIsolation(ex: Exercise): boolean {
 }
 
 function rx(goal: GoalKey, ex: Exercise) {
+  if (ex.id === "plank") return { sets: 3, reps: "20-30 秒", rest: 60, rpe: "自选" };
   const iso = isIsolation(ex);
   const r = iso ? RX[goal].i : RX[goal].c;
   return { sets: r[0], reps: r[1], rpe: r[2], rest: iso ? 75 : 150 };

@@ -35,6 +35,7 @@ export interface Rule {
 }
 
 export interface Frame {
+  aspect?: number;
   t: number;
   lm: Landmark[] | null;
 }
@@ -258,7 +259,7 @@ interface Slice {
 }
 
 export function analyzeFrames(frames: Frame[], rule: Rule): AnalysisReport {
-  const samples = frames.map((f) => computeSample(f.t, f.lm));
+  const samples = frames.map((f) => computeSample(f.t, f.lm && f.aspect && Number.isFinite(f.aspect) && f.aspect > 0 ? f.lm.map(p=>({...p,x:p.x*f.aspect!})) : f.lm));
   smooth(samples);
   for (const s of samples) {
     if (s.valid) s.signal = signalOf(s, rule.signal);

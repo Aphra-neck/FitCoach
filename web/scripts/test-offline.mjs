@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {preview} from 'vite';
+import {chromium} from 'playwright-core';
+const server=await preview({preview:{host:'127.0.0.1',port:5198}});
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+try {
+ const context=await browser.newContext({viewport:{width:360,height:780}});
+ const p=await context.newPage();p.setDefaultTimeout(15000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const url=server.resolvedUrls.local[0];
+ await p.goto(url+'?demo=1&tab=5');
+ await p.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await p.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+ await p.evaluate(async()=>{await navigator.serviceWorker.ready;while(!(await caches.keys()).length) await new Promise(r=>setTimeout(r,100));});
+ await context.setOffline(true);
+ await p.reload();await p.getByText('训练周报',{exact:true}).waitFor();
+ const click=name=>p.getByRole('button',{name,exact:true}).click();
+ await click('饮食');await p.getByRole('heading',{name:'日常饮食',exact:true}).waitFor();
+ await p.getByLabel('整体用餐场景').selectOption('quick');
+ const lunch=p.getByRole('region',{name:'午餐安排',exact:true});
+ await lunch.getByRole('button',{name:'换午餐',exact:true}).click();
+ await p.getByRole('dialog').getByRole('button',{name:/选用 /}).first().click();
+ const menu=await lunch.getByRole('heading').first().innerText();
+ await p.getByText('采购清单',{exact:true}).click();
+ assert.ok(await p.locator('.diet-shopping-list li').count()>0);
+ await p.reload();await click('饮食');assert.equal(await p.getByLabel('整体用餐场景').inputValue(),'quick');
+ assert.equal(await p.getByRole('region',{name:'午餐安排',exact:true}).getByRole('heading').first().innerText(),menu);
+ await click('首页');await p.getByRole('button',{name:/动作分析/}).click();
+ await p.locator('input[type=file]').setInputFiles('public/motion/db_rdl.mp4');
+ await click('开始分析');await p.locator('.score-card').waitFor({timeout:45000});
+ await p.getByLabel('显示骨骼').waitFor();
+ await click('动作库');await click('3D 演示');await p.getByText('共 12 个动作',{exact:false}).waitFor();
+ await p.locator('.lib-head').first().click();
+ await p.waitForFunction(()=>document.querySelector('.demo video')?.currentTime>0);
+ assert.deepEqual(errors,[]);
+ console.log('Production offline reload, everyday diet persistence, local model analysis and 3D playback passed');
+}finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}

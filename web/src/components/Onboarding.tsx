@@ -4,7 +4,8 @@ import { EQUIPMENT_PRESETS } from '../data';
 import type { Goal, Profile, Sex, Tier } from '../types';
 
 const GOALS: { v: Goal; label: string }[] = [
-  { v: 'muscle_gain', label: '增肌（围度）' },
+  { v: 'muscle_gain', label: '增肌增重（增加围度）' },
+  { v: 'recomp', label: '体态重组（增肌减脂同步）' },
   { v: 'strength', label: '力量' },
   { v: 'fat_loss', label: '减脂' },
   { v: 'general', label: '一般体能' },
