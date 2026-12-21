@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const outfile=resolve('.tmp/camera.mjs');
+await build({entryPoints:['src/engine/camera.ts'],outfile,bundle:true,platform:'node',format:'esm'});
+const {canStartRecording,canStopPreview,phaseAfterRecording}=await import(pathToFileURL(outfile));
+assert.equal(canStartRecording('idle'),false);
+assert.equal(canStartRecording('previewing'),true);
+assert.equal(canStartRecording('recording'),false);
+assert.equal(canStopPreview('previewing'),true);
+assert.equal(canStopPreview('recording'),false);
+assert.equal(phaseAfterRecording(),'idle');
+console.log('Camera checks passed');

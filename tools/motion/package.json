@@ -1,0 +1,7 @@
+{
+  "name":"fitcoach-motion",
+  "private":true,
+  "type":"module",
+  "scripts":{"render":"node render.js"},
+  "dependencies":{"three":"0.187.0","playwright-core":"1.66.1"}
+}

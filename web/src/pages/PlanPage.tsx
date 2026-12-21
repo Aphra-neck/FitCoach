@@ -4,7 +4,8 @@ import { buildPlan } from '../engine/program';
 import type { Profile } from '../types';
 
 const GOAL_LABEL: Record<string, string> = {
-  muscle_gain: '增肌',
+  muscle_gain: '增肌增重',
+  recomp: '体态重组',
   strength: '力量',
   fat_loss: '减脂',
   general: '一般体能',
@@ -18,10 +19,12 @@ function presetLabel(eq: string[]): string {
 
 interface Props {
   profile: Profile;
+  onStart: (index:number)=>void;
+  active: boolean;
   onChange: (p: Profile) => void;
 }
 
-export default function PlanPage({ profile, onChange }: Props) {
+export default function PlanPage({ profile, onChange, onStart, active }: Props) {
   const isBeginner = profile.tier === 'beginner';
   const canPlan = isBeginner || profile.muscles.length > 0;
   const plan = useMemo(() => (canPlan ? buildPlan(profile) : null), [profile, canPlan]);
@@ -94,7 +97,7 @@ export default function PlanPage({ profile, onChange }: Props) {
           <div className="day-grid">
             {plan.days.map((day, di) => (
               <div className="card day-card" key={di}>
-                <div className="day-name">{day.name}</div>
+                <div className="row-between"><div className="day-name">{day.name}</div>{!!day.items.length && <button className="btn small primary" onClick={()=>onStart(di)}>{active?'继续当前训练':'开始训练'}</button>}</div>
                 <div className="items">
                   {day.items.map((it, ii) => (
                     <div className="item-row" key={ii}>

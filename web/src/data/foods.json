@@ -147,7 +147,7 @@
   "carb": 4.8,
   "fat": 7.2,
   "cat": "protein",
-  "state": "raw",
+  "state": "cooked",
   "meal": [
    "lunch",
    "dinner"
